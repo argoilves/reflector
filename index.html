@@ -1,0 +1,144 @@
+<!doctype html><html lang="et">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#dff6fb">
+    <meta name="description" content="Interaktiivne demo, mis võrdleb helkuriga ja ilma helkurita jalakäija nähtavust pimedas.">
+    <title>Helkuridemo v2</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23243746'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23fff587'/%3E%3Cpath d='M32 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' fill='%23fff'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <div>
+          <h1>Helkuri mõju nähtavusele</h1>
+          <p class="intro">Võrdle, kui vara märkab juht pimedas helkuriga ja ilma helkurita jalakäijat.</p>
+        </div>
+        <button class="icon-button" id="info-button" type="button" aria-label="Ava demo info" aria-haspopup="dialog">i</button>
+      </header>
+
+      <section class="panel setup-panel" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-number">Stsenaarium</p>
+            <h2 id="setup-title">Kus auto sõidab?</h2>
+          </div>
+        </div>
+
+        <div class="preset-grid" id="preset-options" role="radiogroup" aria-label="Vali sõidustsenaarium">
+          <button class="preset-button is-active" type="button" role="radio" aria-checked="true" data-preset="urban">
+            <span class="preset-icon" aria-hidden="true">⌂</span>
+            <span><strong>Linn</strong><small><span data-speed-for="urban">50</span> km/h</small></span>
+          </button>
+          <button class="preset-button" type="button" role="radio" aria-checked="false" data-preset="highway">
+            <span class="preset-icon" aria-hidden="true">↗</span>
+            <span><strong>Maantee</strong><small><span data-speed-for="highway">90</span> km/h</small></span>
+          </button>
+        </div>
+        <p class="scenario-description" id="scenario-description"></p>
+      </section>
+
+      <section class="panel controls-panel" aria-labelledby="steps-title">
+        <div class="section-heading compact">
+          <div>
+            <p class="section-number">Kolm sammu</p>
+            <h2 id="steps-title">Käivita võrdlus</h2>
+          </div>
+          <div class="live-status" id="live-status" role="status" aria-live="polite">Valmis alustama</div>
+        </div>
+
+        <div class="step-buttons">
+          <button class="step-button step-detection" id="detection-button" type="button">
+            <span class="step-index">1</span>
+            <span><strong>Märkamine</strong></span>
+          </button>
+          <button class="step-button step-stopping" id="stopping-button" type="button" disabled>
+            <span class="step-index">2</span>
+            <span><strong>Pidurdamine</strong></span>
+          </button>
+          <button class="step-button step-result" id="result-button" type="button" disabled>
+            <span class="step-index">3</span>
+            <span><strong>Tulemus</strong></span>
+          </button>
+          <button class="reset-button" id="reset-button" type="button">Alusta uuesti</button>
+        </div>
+      </section>
+
+      <section class="simulation-panel" id="simulation-panel" aria-labelledby="comparison-title">
+        <div class="simulation-heading">
+          <div>
+            <p class="section-number">Võrdlus</p>
+            <h2 id="comparison-title">Helkuriga ja ilma helkurita</h2>
+          </div>
+          <div class="speed-chip"><span id="selected-speed">50</span> km/h</div>
+        </div>
+
+        <div class="scenarios" id="scenarios">
+          <article class="scenario" data-visibility="reflector">
+            <div class="scenario-title-row">
+              <h3><span class="reflector-dot" aria-hidden="true"></span> Helkuriga jalakäija</h3>
+              <span class="distance-badge"><span data-detection-distance="reflector">150</span> m</span>
+            </div>
+            <div class="road" aria-label="Helkuriga jalakäija stsenaariumi animatsioon">
+              <div class="road-glow" aria-hidden="true"></div>
+              <div class="detection-marker" aria-hidden="true"><span>Märkamine</span></div>
+              <div class="vehicle" aria-hidden="true">🚗</div>
+              <div class="pedestrian pedestrian-reflector" aria-hidden="true"><span class="pedestrian-emoji">🚶</span><span class="reflector-spark">✦</span></div>
+              <div class="collision-flash" aria-hidden="true">!</div>
+            </div>
+            <p class="road-caption" data-road-caption="reflector">Jalakäija on veel pimeduses.</p>
+            <div class="metric-grid" data-metrics="reflector" hidden></div>
+          </article>
+
+          <article class="scenario" data-visibility="noReflector">
+            <div class="scenario-title-row">
+              <h3><span class="no-reflector-dot" aria-hidden="true"></span> Ilma helkurita jalakäija</h3>
+              <span class="distance-badge warning"><span data-detection-distance="noReflector">30</span> m</span>
+            </div>
+            <div class="road road-darker" aria-label="Ilma helkurita jalakäija stsenaariumi animatsioon">
+              <div class="road-glow" aria-hidden="true"></div>
+              <div class="detection-marker" aria-hidden="true"><span>Märkamine</span></div>
+              <div class="vehicle vehicle-red" aria-hidden="true">🚙</div>
+              <div class="pedestrian pedestrian-dark" aria-hidden="true"><span class="pedestrian-emoji">🚶</span></div>
+              <div class="collision-flash" aria-hidden="true">!</div>
+            </div>
+            <p class="road-caption" data-road-caption="noReflector">Jalakäija on veel pimeduses.</p>
+            <div class="metric-grid" data-metrics="noReflector" hidden></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="outcome-panel" id="outcome-panel" aria-labelledby="outcome-title" hidden>
+        <div class="outcome-copy">
+          <p class="section-number">Tulemus</p>
+          <h2 id="outcome-title">Nähtavus muudab tulemust</h2>
+          <p id="outcome-summary"></p>
+        </div>
+        <div class="impact-comparison" id="impact-comparison"></div>
+      </section>
+
+      <p class="model-disclaimer">See on demo, mitte ametlik kalkulaator. Arvutused on ligikaudsed ja hinnangulised.</p>
+    </main>
+
+    <div class="modal-backdrop" id="info-modal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+        <button class="modal-close" id="modal-close" type="button" aria-label="Sulge infoaken">×</button>
+        <p class="section-number">Demo info</p>
+        <h2 id="modal-title">Mida see võrdlus näitab?</h2>
+        <div id="modal-description">
+          <p>Demo võrdleb helkuriga ja ilma helkurita jalakäija nähtavust pimedas.</p>
+          <p>Mõlemas stsenaariumis liigub sõiduk sama kiirusega. Erineb jalakäija märkamise vahemaa.</p>
+          <ol>
+            <li><strong>Märkamine:</strong> sõiduk liigub hetkeni, mil juht jalakäijat märkab.</li>
+            <li><strong>Pidurdamine:</strong> sõiduk pidurdab ja liigub peatumiskoha või jalakäijani.</li>
+            <li><strong>Tulemus:</strong> kuvatakse peatumisvaru või kokkupõrke kiirus.</li>
+          </ol>
+          <p>See on ligikaudne õppedemo, mitte ametlik liiklusohutuse kalkulaator.</p>
+        </div>
+        <button class="modal-action" id="modal-action" type="button">Sain aru</button>
+      </section>
+    </div>
+  </body>
+</html>
